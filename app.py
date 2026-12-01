@@ -1118,6 +1118,10 @@ def set_security_headers(response):
         "Permissions-Policy",
         "camera=(), geolocation=(), microphone=(self)",
     )
+    response.headers.setdefault(
+        "Strict-Transport-Security",
+        "max-age=31536000; includeSubDomains"
+    )
     
     if request.path in ("/", "/login"):
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
