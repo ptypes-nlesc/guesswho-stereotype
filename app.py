@@ -1136,7 +1136,9 @@ def handle_csrf_error(error):
 @app.route("/")
 def index():
     """Moderator login page."""
-    return render_template("index.html")
+    error = session.pop("login_error", False)
+    selected_role = session.pop("selected_role", ROLE_MODERATOR)
+    return render_template("index.html", error=error, selected_role=selected_role)
 
 
 @app.route("/login", methods=["POST"])
@@ -1148,13 +1150,17 @@ def login():
         role = ROLE_MODERATOR
 
     if too_many_attempts("login", LOGIN_RATE_LIMIT, LOGIN_RATE_WINDOW_SECONDS):
-        return render_template("index.html", error=True, selected_role=role), 429
+        session["login_error"] = True
+        return redirect(url_for("index")), 429
 
     if authenticate_staff(role, password, MODERATOR_PASSWORD, AUDITOR_PASSWORD):
         session.clear()
         set_staff_session(role)
         return redirect(url_for("dashboard"))
-    return render_template("index.html", error=True, selected_role=role)
+    
+    session["login_error"] = True
+    session["selected_role"] = role
+    return redirect(url_for("index"))
 
 
 @app.route("/logout", methods=["GET", "POST"])
