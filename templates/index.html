@@ -83,7 +83,7 @@
                 <option value="moderator" {% if selected_role|default('moderator') == 'moderator' %}selected{% endif %}>Moderator</option>
                 <option value="auditor" {% if selected_role|default('moderator') == 'auditor' %}selected{% endif %}>Auditor (read-only)</option>
             </select>
-            <input type="password" name="password" placeholder="Enter password" required>
+            <input type="password" name="password" placeholder="Enter password" autocomplete="off" required>
             <button type="submit">Login</button>
         </form>
 
