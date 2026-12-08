@@ -72,7 +72,9 @@
         <img src="{{ url_for('static', filename='logo.png') }}" alt="GuessWho Logo" class="logo">
         <h2>Staff Login</h2>
 
-        {% if error %}
+        {% if rate_limited %}
+        <p style="color: red;">Too many login attempts. Please try again later.</p>
+        {% elif error %}
         <p style="color: red;">Invalid password. Please try again.</p>
         {% endif %}
 

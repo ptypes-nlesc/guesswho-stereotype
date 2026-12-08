@@ -1160,8 +1160,9 @@ def login():
         role = ROLE_MODERATOR
 
     if too_many_attempts("login", LOGIN_RATE_LIMIT, LOGIN_RATE_WINDOW_SECONDS):
-        session["login_error"] = True
-        return redirect(url_for("index")), 429
+        session.pop("login_error", None)
+        session.pop("selected_role", None)
+        return render_template("index.html", rate_limited=True, selected_role=role), 429
 
     if authenticate_staff(role, password, MODERATOR_PASSWORD, AUDITOR_PASSWORD):
         session.clear()
