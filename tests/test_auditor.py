@@ -49,8 +49,12 @@ class TestAuditorAuth:
             "/login",
             data={"password": "wrong-password", "role": "auditor"},
         )
+        assert res.status_code == 302
+        assert res.location == "/"
+        res = client.get(res.location)
         assert res.status_code == 200
         assert b"Invalid password" in res.data
+        assert b'<option value="auditor" selected>' in res.data
 
     def test_auditor_cannot_access_dashboard_without_login(self, client):
         res = client.get("/dashboard")

@@ -9,19 +9,21 @@ class TestAuth:
         assert res.status_code == 200
         assert b"Staff Login" in res.data
 
-    @pytest.mark.parametrize("password, expected_status, expected_redirect, expected_content", [
-        ("test-password", 302, "/dashboard", None),  # Success (uses fixture override)
-        ("wrong-password", 200, None, b"Invalid password"),  # Failure renders error
-        ("", 200, None, b"Invalid password"),  # Empty
+    @pytest.mark.parametrize("password, expected_redirect, expect_error", [
+        ("test-password", "/dashboard", False),
+        ("wrong-password", "/", True),
+        ("", "/", True),
     ])
-    def test_login(self, client, password, expected_status, expected_redirect, expected_content):
+    def test_login(self, client, password, expected_redirect, expect_error):
         """Test moderator login with various inputs."""
         res = client.post("/login", data={"password": password})
-        assert res.status_code == expected_status
-        if expected_redirect:
-            assert res.location.endswith(expected_redirect)
-        if expected_content:
-            assert expected_content in res.data
+        assert res.status_code == 302
+        assert res.location == expected_redirect
+        if expect_error:
+            res = client.get(res.location)
+            assert res.status_code == 200
+            assert b"Invalid password" in res.data
+            assert b"Invalid password" not in client.get("/").data
 
     def test_login_success_grants_access(self, client):
         """Test successful login allows dashboard access."""
@@ -43,5 +45,8 @@ class TestAuth:
     def test_invalid_post_data(self, client):
         """Test login with missing or malformed data."""
         res = client.post("/login", data={})  # No password
+        assert res.status_code == 302
+        assert res.location == "/"
+        res = client.get(res.location)
         assert res.status_code == 200
-        assert b"Invalid password" in res.data  
+        assert b"Invalid password" in res.data
