@@ -11,6 +11,16 @@ class TestAuth:
         assert res.status_code == 200
         assert b"Staff Login" in res.data
 
+    def test_password_autocomplete_is_off(self, client):
+        """Login must not offer to store the staff password in the browser."""
+        res = client.get("/")
+        assert res.status_code == 200
+        assert b'<form method="POST" action="/login" autocomplete="off">' in res.data
+        assert (
+            b'<input type="password" name="password" placeholder="Enter password" autocomplete="off" required>'
+            in res.data
+        )
+
     @pytest.mark.parametrize("password, expected_redirect, expect_error", [
         ("test-password", "/dashboard", False),
         ("wrong-password", "/", True),

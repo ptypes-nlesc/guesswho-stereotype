@@ -78,7 +78,7 @@
         <p style="color: red;">Invalid password. Please try again.</p>
         {% endif %}
 
-        <form method="POST" action="/login">
+        <form method="POST" action="/login" autocomplete="off">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <label for="role" style="display:block; text-align:left; margin-bottom:8px; font-size:14px;">Role</label>
             <select id="role" name="role" style="width:100%; padding:10px; margin-bottom:15px; border:1px solid #ccc; border-radius:6px; font-size:14px;">
